@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>SITimetable</title>
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <!-- "display": "browser" keeps the home-screen icon in the normal browser,
+       so it sees the timetable the bookmark saved there. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/event-row.css">
+  <link rel="stylesheet" href="css/today.css">
+  <link rel="stylesheet" href="css/week.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar on PC. On phones and tablets only the tabs show, as a bottom bar. -->
+    <aside class="side">
+      <div class="logo"><span class="logo-mark" aria-hidden="true">S</span>SITimetable</div>
+
+      <nav class="tabs" id="tabs" role="tablist" hidden>
+        <button role="tab" id="tab-today" data-view="today">
+          <svg class="i ico-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg class="i ico-cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span id="tab-today-label">Today</span>
+        </button>
+        <button role="tab" class="tab-week" data-view="week">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span>Week</span>
+        </button>
+        <button role="tab" data-view="exams">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>
+          <span>Exams</span>
+        </button>
+        <button role="tab" data-view="setup">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          <span>Setup</span>
+        </button>
+      </nav>
+
+      <!-- Month: js/views/month.js -->
+      <div class="mini" id="mini" hidden></div>
+
+      <p class="side-foot" id="clock"></p>
+    </aside>
+
+    <main>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <div class="board">
+        <!-- Today: js/views/today.js -->
+        <section class="today-view" id="view-today" hidden>
+          <header class="title">
+            <small id="title-weekday"></small>
+            <h1 id="title-date"></h1>
+          </header>
+          <h2 class="sec" id="sign-head"></h2>
+          <div class="card now-card" id="sign"></div>
+          <div class="card strip" id="days"></div>
+          <h2 class="sec" id="day-head"></h2>
+          <div class="card agenda" id="day-list"></div>
+        </section>
+
+        <!-- Week grid: js/views/week.js -->
+        <section class="week-view" id="view-week" hidden>
+          <div class="toolbar">
+            <h2 id="week-title"></h2>
+            <button class="tb" id="week-today">Today</button>
+            <button class="tb" id="week-prev" aria-label="Previous week">&lsaquo;</button>
+            <button class="tb" id="week-next" aria-label="Next week">&rsaquo;</button>
+          </div>
+          <div class="card gridcard"><div class="grid" id="grid"></div></div>
+          <div class="key" id="key"></div>
+          <div class="card agenda week-pick" id="pick"></div>
+          <button class="solid" id="ics-classes">Download all classes (.ics)</button>
+          <p class="hint">One file with every class this term. Open it to add them to your calendar.</p>
+        </section>
+      </div>
+
+      <!-- Exams: js/views/exams.js -->
+      <section class="exams-view" id="view-exams" hidden>
+        <header class="title"><h1>Exams</h1></header>
+        <div id="exam-list"></div>
+        <button class="solid" id="ics-exams">Download all exams (.ics)</button>
+      </section>
+
+      <!-- Setup: js/views/setup.js. Blocks with data-dev show only for that device. -->
+      <section class="setup" id="view-setup">
+        <div class="card setup-intro">
+          <h1>Your SIT timetable, one tap away</h1>
+          <p class="setup-lead">Log in to in4SIT like normal. Tap one bookmark. Your classes and exams come here.</p>
+
+          <div data-dev="pc">
+            <a class="bookmark-button" id="bm-link" href="#" draggable="true">Get SITimetable</a>
+            <p class="hint" id="bm-hint">Drag this to your bookmarks bar.</p>
+          </div>
+          <div data-dev="ios android">
+            <button class="bookmark-button" id="copy">Copy code</button>
+            <p class="hint" id="copied" hidden>Copied. Now follow the steps.</p>
+          </div>
+
+          <div class="device-switch" id="device-tabs" role="tablist" aria-label="Your device">
+            <button role="tab" data-dev="pc">PC</button>
+            <button role="tab" data-dev="ios">iPhone</button>
+            <button role="tab" data-dev="android">Android</button>
+          </div>
+        </div>
+
+        <div class="card setup-steps">
+          <h2>Add the bookmark</h2>
+          <ol data-dev="pc">
+            <li>Show your bookmarks bar: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>, or <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac.</li>
+            <li>Drag <b>Get SITimetable</b> onto it.</li>
+          </ol>
+          <ol data-dev="ios">
+            <li>Tap <b>Copy code</b>.</li>
+            <li>Tap Share, then <b>Add Bookmark</b>. Name it <b>Get SITimetable</b>. Save.</li>
+            <li>Open Bookmarks, tap <b>Edit</b>, then tap the new bookmark.</li>
+            <li>Clear the address and paste the code. Tap <b>Done</b>.</li>
+          </ol>
+          <ol data-dev="android">
+            <li>Tap <b>Copy code</b>.</li>
+            <li>In Chrome, tap <b>&#8942;</b>, then the star, to bookmark this page.</li>
+            <li>Tap <b>Edit</b>. Name it <b>sittt</b>. Clear the URL and paste the code. Save.</li>
+          </ol>
+
+          <h2>Get your timetable</h2>
+          <ol>
+            <li>Open <a href="https://in4sit.singaporetech.edu.sg/psc/CSSISSTD_4/EMPLOYEE/SA/c/SA_LEARNER_SERVICES.SSR_SSENRL_LIST.GBL?Page=SSR_SSENRL_LIST&amp;Action=A" rel="noopener">My Class Schedule</a> on in4SIT and log in.</li>
+            <li>If it asks, pick your term and tap <b>Continue</b>.</li>
+            <li data-dev="pc">Click <b>Get SITimetable</b> in your bookmarks bar.</li>
+            <li data-dev="ios">Open Bookmarks and tap <b>Get SITimetable</b>.</li>
+            <li data-dev="android">Tap the address bar, type <b>sittt</b>, and tap the result with the star. Tapping it in the bookmarks list does not work.</li>
+            <li>For exams, do the same on <a href="https://in4sit.singaporetech.edu.sg/psc/CSSISSTD/EMPLOYEE/SA/c/N_MANAGE_EXAMS.N_ES_SS_STDNT_TT.GBL" rel="noopener">View My Exam Timetable</a>.</li>
+          </ol>
+
+          <h2>Your data</h2>
+          <p>Your password stays on SIT's login page. The timetable is kept only in this browser. No server gets it.</p>
+          <div id="data-box" hidden>
+            <p class="hint" id="updated"></p>
+            <button class="quiet" id="clear">Delete my timetable</button>
+          </div>
+
+          <details>
+            <summary>See the bookmark code</summary>
+            <textarea id="bm-code" readonly rows="5" aria-label="Bookmark code"></textarea>
+            <p class="hint">Readable version: <a href="bookmarklet/bookmarklet.js">bookmarklet.js</a></p>
+          </details>
+
+          <p class="fine">A student project. Not made by or linked to SIT.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

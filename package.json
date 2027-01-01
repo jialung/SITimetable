@@ -1,0 +1,24 @@
+{
+  "name": "sitimetable",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site and bookmarklet that lets SIT students view and export their in4SIT timetable.",
+  "type": "module",
+  "license": "MIT",
+  "author": "jialung",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "test": "node --test tests/",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "linkedom": "^0.18.15"
+  }
+}

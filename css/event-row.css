@@ -1,0 +1,36 @@
+/* Agenda rows (js/views/event-row.js): color bar, time, module, room chip. */
+
+.agenda { overflow: hidden; }
+
+.ev { display: flex; gap: 14px; align-items: center; padding: 14px 16px; }
+.ev + .ev { border-top: 1px solid var(--rule); }
+.ev-bar { width: 4px; align-self: stretch; border-radius: 4px; background: var(--c, var(--mute)); } /* --c: module color */
+.ev-time { flex: none; width: 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ev-time span { display: block; color: var(--mute); font-weight: 400; }
+.ev-body { flex: 1; min-width: 0; line-height: 1.35; }
+.ev-body b { display: block; font-weight: 600; }
+.ev-body span { display: block; color: var(--mute); font-size: 14px; }
+.ev-room {
+  flex: none;
+  max-width: 42%;
+  overflow: hidden;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ev.past { opacity: .5; }
+.ev.now { background: var(--accent-soft); }
+
+.empty { margin: 0; padding: 16px; color: var(--mute); }
+
+/* Exams: one card per day */
+.exam-day + .exam-day { margin-top: 4px; }
+
+@media (min-width: 760px) {
+  .ev-time { width: 56px; }
+}

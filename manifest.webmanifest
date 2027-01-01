@@ -1,0 +1,14 @@
+{
+  "name": "SITimetable",
+  "short_name": "SITimetable",
+  "description": "Your SIT timetable, one tap away.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#F4F5F7",
+  "theme_color": "#2F6FEB",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

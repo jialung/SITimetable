@@ -1,0 +1,153 @@
+/*
+  Page frame: sidebar or bottom tab bar, notice, and how Today and Week share the screen.
+  Breakpoints match BREAKPOINTS in js/config.js:
+    760px   Today and Week share one tab, stacked
+    1024px  sidebar; week grid in the middle, Today on the right
+*/
+
+/* Phones and tablets: the sidebar melts away and its tabs become a bottom bar. */
+.side { display: contents; }
+.logo, .mini, .side-foot { display: none; }
+
+main { max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
+body.has-tabs main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--rule);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tabs {
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+.tabs button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 600;
+}
+.tabs button[aria-selected="true"] { color: var(--accent); }
+#tab-today .ico-cal { display: none; }
+
+.notice {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+@media (min-width: 760px) {
+  main { max-width: 760px; padding: 16px 28px 40px; }
+  .tabs .tab-week { display: none; }
+  #tab-today .ico-clock { display: none; }
+  #tab-today .ico-cal { display: block; }
+  .board .week-view { margin-top: 36px; }
+}
+
+@media (min-width: 1024px) {
+  .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+
+  .side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100vh;
+    padding: 20px 14px;
+    overflow-y: auto;
+    background: var(--card);
+    border-right: 1px solid var(--rule);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-size: 17px; font-weight: 700; }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .mini { display: block; }
+  .side-foot { display: block; margin: auto 0 0; padding: 10px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  .tabs { position: static; flex-direction: column; gap: 2px; padding: 0; background: none; border: 0; }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .tabs { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .tabs button {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .tabs button[aria-selected="true"] { background: var(--accent-soft); font-weight: 600; }
+
+  main, body.has-tabs main { max-width: none; margin: 0; padding: 16px 28px 40px; }
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 0 28px;
+    align-items: start;
+  }
+  .board > * { min-width: 0; }
+  .board .week-view { margin-top: 0; }
+  .board .today-view { order: 2; position: sticky; top: 16px; }
+  .exams-view { max-width: 760px; }
+}
+
+@media (min-width: 1400px) {
+  .board { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+
+/* Sidebar month (js/views/month.js) */
+.mini { margin-top: 24px; padding: 0 4px; }
+.mini h2 { margin: 0 6px 8px; font-size: 13px; font-weight: 600; }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; font-size: 12px; }
+.mini-grid span { color: var(--mute); line-height: 28px; }
+.mini button {
+  position: relative;
+  height: 28px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.mini button.wk { background: var(--accent-soft); }
+.mini button.today { color: var(--accent); font-weight: 700; }
+.mini button.has::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .6;
+}
+.mini button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
