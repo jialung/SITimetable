@@ -80,14 +80,15 @@ The full list is in [README.md](README.md#conventions). The short version:
 `bookmarklet/bookmarklet.js` runs on SIT's site, inside students' logged-in sessions.
 Changes to it get the closest review.
 
-- Use block comments only (`/* */`), and no imports.
+- Keep it one classic script with no imports. The bookmark is a short loader
+  (`js/bookmarklet-link.js`) that adds this file to the in4SIT page.
 - It may read the page and send data only to the SITimetable site, after `#`.
   It must never send data anywhere else, store a password, or change anything on in4SIT.
 - If you change the data it sends, change `js/transfer.js` too, bump
   `PAYLOAD_VERSION` in both, and update `tests/transfer.test.js`.
 - Update the fixtures in `tests/fixtures/` when SIT's page structure changes.
-- Students have to copy the bookmark again to get a new version, so say in the pull
-  request whether your change needs that.
+- Every student runs the new version on their next tap, with no review of their own.
+  Test it on the real in4SIT pages before it is merged.
 
 ## License
 

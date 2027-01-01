@@ -25,6 +25,8 @@ small script on the page you have open. Nothing to install, and no account to cr
 - You log in on SIT's own page. SITimetable never sees your password.
 - The bookmarklet reads the timetable in your browser and passes it to the site after
   the `#` in the link. Browsers never send that part of a link to a server.
+- The bookmark fetches its code from this site each time, with no referrer, so the
+  site's host does not learn which in4SIT page you are on. It sees only that the file was fetched.
 - The site saves the timetable only in your browser's `localStorage`.
   **Setup -> Delete my timetable** removes it.
 - There is no backend, no analytics and no cookies. The page's Content-Security-Policy
@@ -34,7 +36,8 @@ small script on the page you have open. Nothing to install, and no account to cr
 
 1. The student logs in to in4SIT themselves (SIT's own login page, MFA included).
 2. On "My Class Schedule" or "View My Exam Timetable", they tap the bookmarklet.
-3. The bookmarklet reads the table and opens this site with the data after `#`, compressed.
+3. The bookmarklet loads `bookmarklet/bookmarklet.js` from this site. That script reads the
+   table and opens this site with the data after `#`, compressed.
 4. The site reads the data in the browser, removes it from the address bar, and saves it in `localStorage`.
 
 The site never sees a password. The part of a link after `#` is never sent to a server.
@@ -55,7 +58,7 @@ js/
   time.js                  Singapore date and time helpers.
   rooms.js                 Reads room codes like E1-02-03-SR100.
   ics.js                   Builds .ics files.
-  bookmarklet-link.js      Turns bookmarklet.js into the "javascript:" bookmark.
+  bookmarklet-link.js      Builds the short "javascript:" loader that runs bookmarklet.js.
   dom.js                   Small DOM helpers.
   views/                   One file per tab: today, week, exams, setup, plus event-row
                            and month (the sidebar calendar on PC).
@@ -111,7 +114,7 @@ There is no build step. The browser loads the ES modules in `js/` as they are.
   `"YYYY-MM-DD"` string.
 - **CSS:** tokens in `css/tokens.css`; one file per view; class names, not ids, for styling.
   Breakpoints live in `css/layout.css` and `js/config.js`; change both together.
-- **Bookmarklet:** block comments only, no imports. If you change the payload, change
+- **Bookmarklet:** one classic script, no imports. If you change the payload, change
   `js/transfer.js` and `bookmarklet/bookmarklet.js` together and bump `PAYLOAD_VERSION`.
 - **Security:** the page's Content-Security-Policy allows only files from this site.
   Keep scripts, styles and fonts local.
@@ -128,7 +131,11 @@ Any static host works (Cloudflare Pages, Netlify). It must be HTTPS.
 
 1. Update `bookmarklet/bookmarklet.js`. The expected page structure is described above each scraper.
 2. Update the fixtures in `tests/fixtures/` to match, and run the tests.
-3. Students must copy the new code into their bookmark again, because a bookmarklet is saved as a copy.
+3. Push it. Students get the fix on their next tap, with no new bookmark. GitHub Pages can take
+   up to 10 minutes to serve the new file.
+
+Because the bookmark loads its code from the site, whoever can push to this repo controls code
+that runs in students' logged-in in4SIT sessions. Use two-factor sign-in and protect `main`.
 
 ## Contributing
 

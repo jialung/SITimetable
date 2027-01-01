@@ -5,16 +5,17 @@
   It reads the class schedule or the exam timetable, then opens the SITimetable
   site with the data after "#". That part of a link is never sent to a server.
 
-  js/bookmarklet-link.js turns this file into the "javascript:" bookmark:
-  it strips block comments and indentation and fills in __SITE__.
+  The bookmark itself is a short loader (js/bookmarklet-link.js). It adds this
+  file to the in4SIT page as a <script>, so it runs there with the student's login.
 
   Rules for this file:
-  - Block comments only. Line comments could swallow code if lines get joined.
-  - No imports. A bookmarklet is one self-contained script.
+  - No imports, no modules. It is one classic script.
   - The payload format is described in js/transfer.js. Change both together.
+  - A change here reaches every student on their next tap. Test it first.
 */
 (() => {
-  const SITE = "__SITE__";
+  /* This site's address: this script's own URL, minus "bookmarklet/bookmarklet.js?...". */
+  const SITE = document.currentScript.src.replace(/bookmarklet\/bookmarklet\.js(\?.*)?$/, "");
   const PAYLOAD_VERSION = 1;
   const HOST = "in4sit.singaporetech.edu.sg";
   const CLASS_URL = "https://in4sit.singaporetech.edu.sg/psc/CSSISSTD_4/EMPLOYEE/SA/c/SA_LEARNER_SERVICES.SSR_SSENRL_LIST.GBL?Page=SSR_SSENRL_LIST&Action=A";

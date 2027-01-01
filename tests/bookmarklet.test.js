@@ -1,5 +1,5 @@
 /**
- * Runs the real bookmark (built the same way the site builds it) against
+ * Checks the loader bookmark, then runs the real bookmarklet.js against
  * cut-down copies of the in4SIT pages, and reads back what it sends.
  */
 import assert from "node:assert/strict";
@@ -15,8 +15,10 @@ const IN4SIT = "in4sit.singaporetech.edu.sg";
 const CLASS_PAGE = `https://${IN4SIT}/psc/CSSISSTD_4/EMPLOYEE/SA/c/SA_LEARNER_SERVICES.SSR_SSENRL_LIST.GBL`;
 const EXAM_PAGE = `https://${IN4SIT}/psc/CSSISSTD/EMPLOYEE/SA/c/N_MANAGE_EXAMS.N_ES_SS_STDNT_TT.GBL`;
 
+const SCRIPT_URL = `${SITE}bookmarklet/bookmarklet.js`;
 const source = readFileSync(new URL("../bookmarklet/bookmarklet.js", import.meta.url), "utf8");
-const bookmarkCode = decodeURIComponent(buildBookmarkletHref(source, SITE).slice("javascript:".length));
+const loaderHref = buildBookmarkletHref(SITE);
+const loaderCode = decodeURIComponent(loaderHref.slice("javascript:".length));
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
 /**
@@ -26,6 +28,8 @@ const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta
 function runBookmark(html, pageUrl) {
   const { document } = parseHTML(html);
   Object.defineProperty(document, "location", { value: { href: pageUrl } });
+  // As if the loader added it: the script reads the site's address from its own URL.
+  Object.defineProperty(document, "currentScript", { value: { src: `${SCRIPT_URL}?1767279600000` } });
   const popups = [];
 
   return new Promise((resolve) => {
@@ -47,7 +51,7 @@ function runBookmark(html, pageUrl) {
       },
       Blob, Response, TextEncoder, CompressionStream, btoa,
     });
-    vm.runInContext(bookmarkCode, context);
+    vm.runInContext(source, context);
     setTimeout(() => resolve({ url: null, popups }), 200); // it stopped without leaving the page
   });
 }
@@ -57,10 +61,28 @@ async function sentPayload(result) {
   return decodePayload(result.url.slice(SITE.length));
 }
 
-test("the built bookmark is valid JavaScript with the site filled in", () => {
-  assert.doesNotThrow(() => new vm.Script(bookmarkCode));
-  assert.ok(bookmarkCode.includes(SITE));
-  assert.ok(!bookmarkCode.includes("__SITE__"));
+test("the loader is short enough for Android Chrome", () => {
+  assert.ok(loaderHref.length < 600, `${loaderHref.length} characters`);
+});
+
+test("the loader adds bookmarklet.js from the site, fresh and without a referrer", () => {
+  const added = [];
+  const context = vm.createContext({
+    Date,
+    alert: () => {},
+    document: {
+      createElement: (tag) => ({ tag }),
+      head: { appendChild: (element) => added.push(element) },
+    },
+  });
+  vm.runInContext(loaderCode, context);
+
+  assert.equal(added.length, 1);
+  const [script] = added;
+  assert.equal(script.tag, "script");
+  assert.match(script.src, new RegExp(`^${SCRIPT_URL.replace(/[.?/]/g, "\\$&")}\\?\\d+$`));
+  assert.equal(script.referrerPolicy, "no-referrer");
+  assert.equal(typeof script.onerror, "function");
 });
 
 test("reads classes and sends them to the site", async () => {
