@@ -21,6 +21,7 @@ export function createSetupView({ onClear, onError }) {
   const code = byId("bm-code");
   const copied = byId("copied");
   const deviceTabs = [...byId("device-tabs").querySelectorAll("button")];
+  const section = byId("view-setup");
   const dataBox = byId("data-box");
   const updated = byId("updated");
 
@@ -70,6 +71,8 @@ export function createSetupView({ onClear, onError }) {
 
   /** @param {import("../timetable.js").Timetable} timetable */
   function render(timetable) {
+    // Once a timetable is saved, this page is Settings. "Delete my timetable" brings the setup back.
+    section.classList.toggle("is-settings", timetable.hasData);
     dataBox.hidden = !timetable.hasData;
     const lines = [];
     if (timetable.updated.classes) lines.push(`Classes from ${formatStamp(timetable.updated.classes)}.`);

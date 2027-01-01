@@ -45,7 +45,7 @@
         </button>
         <button role="tab" data-view="setup">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-          <span>Setup</span>
+          <span id="tab-setup-label">Setup</span>
         </button>
       </nav>
 
@@ -83,8 +83,6 @@
           <div class="card gridcard"><div class="grid" id="grid"></div></div>
           <div class="key" id="key"></div>
           <div class="card agenda week-pick" id="pick"></div>
-          <button class="solid" id="ics-classes">Download all classes (.ics)</button>
-          <p class="hint">One file with every class this term. Open it to add them to your calendar.</p>
         </section>
       </div>
 
@@ -92,14 +90,28 @@
       <section class="exams-view" id="view-exams" hidden>
         <header class="title"><h1>Exams</h1></header>
         <div id="exam-list"></div>
-        <button class="solid" id="ics-exams">Download all exams (.ics)</button>
       </section>
 
-      <!-- Setup: js/views/setup.js. Blocks with data-dev show only for that device. -->
+      <!--
+        Setup: js/views/setup.js. Blocks with data-dev show only for that device.
+        Before any timetable is saved it is the first-run setup. After that it is
+        Settings (class "is-settings"): export first, then the bookmark and your data.
+      -->
       <section class="setup" id="view-setup">
+        <header class="title settings-only"><h1>Settings</h1></header>
+
+        <div class="card export-box settings-only">
+          <h2>Add to your calendar</h2>
+          <p>Download a file and open it. Your calendar app adds every class or exam in it.</p>
+          <button class="solid" id="ics-classes">Download all classes (.ics)</button>
+          <button class="solid" id="ics-exams">Download all exams (.ics)</button>
+        </div>
+
         <div class="card setup-intro">
-          <h1>Your SIT timetable, one tap away</h1>
-          <p class="setup-lead">Log in to in4SIT like normal. Tap one bookmark. Your classes and exams come here.</p>
+          <h2 class="settings-only">Update your timetable</h2>
+          <p class="settings-only">When your classes change, open in4SIT and tap the bookmark again. To use another device, add the bookmark there.</p>
+          <h1 class="setup-only">View and export your SIT timetable with ease</h1>
+          <p class="setup-lead setup-only">Log in to in4SIT like normal. Tap one bookmark. Your classes and exams come here.</p>
 
           <div data-dev="pc">
             <a class="bookmark-button" id="bm-link" href="#" draggable="true">Get Timetable</a>

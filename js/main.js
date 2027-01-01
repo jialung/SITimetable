@@ -93,6 +93,7 @@ function render() {
   tabs.hidden = !timetable.hasData;
   document.body.classList.toggle("has-tabs", timetable.hasData); // room for the bottom tab bar
   byId("tab-today-label").textContent = combined.matches ? "Timetable" : "Today";
+  byId("tab-setup-label").textContent = timetable.hasData ? "Settings" : "Setup";
   for (const tab of tabs.querySelectorAll("button")) tab.setAttribute("aria-selected", String(tab.dataset.view === activeTab));
   for (const view of VIEWS) byId(`view-${view}`).hidden = !visible.includes(view);
 

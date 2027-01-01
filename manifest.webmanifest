@@ -1,7 +1,7 @@
 {
   "name": "SITimetable",
   "short_name": "SITimetable",
-  "description": "Your SIT timetable, one tap away.",
+  "description": "View and export your SIT timetable with ease.",
   "start_url": "./",
   "scope": "./",
   "display": "browser",
