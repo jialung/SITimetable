@@ -62,6 +62,21 @@ a.bookmark-button { cursor: grab; }
   color: var(--ink);
   font: 12px/1.4 ui-monospace, Consolas, monospace;
 }
+/* Hidden field that "Copy code" copies from on plain http (js/views/setup.js).
+   It must stay selectable, so it is see-through, not display: none. 16px stops iOS zooming. */
+.copy-buffer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+
 /* iPhones zoom into any text box under 16px when it gets focus. */
 @media (pointer: coarse) {
   .setup textarea { font-size: 16px; }

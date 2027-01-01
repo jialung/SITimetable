@@ -55,14 +55,17 @@ export function createSetupView({ onClear, onError }) {
   }
 
   async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(code.value);
-      copied.hidden = false;
-    } catch {
-      // No clipboard access (old browser, or not HTTPS): open the code so the user can copy it.
+    if (await copyText(code.value)) {
+      copied.textContent = "Copied. Now follow the steps.";
+    } else {
+      // Nothing worked: show the code, selected, so the user can copy it by hand.
+      copied.textContent = "Could not copy. Tap and hold the selected code below, then tap Copy.";
       code.closest("details").open = true;
-      code.select();
+      code.scrollIntoView({ block: "center" });
+      code.focus();
+      code.setSelectionRange(0, code.value.length);
     }
+    copied.hidden = false;
   }
 
   /** @param {import("../timetable.js").Timetable} timetable */
@@ -75,4 +78,35 @@ export function createSetupView({ onClear, onError }) {
   }
 
   return { render };
+}
+
+/**
+ * Copy text to the clipboard. navigator.clipboard only exists on HTTPS (and localhost),
+ * so on plain http, such as a phone testing on Wi-Fi, fall back to execCommand("copy").
+ * @param {string} text
+ * @returns {Promise<boolean>}
+ */
+async function copyText(text) {
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fall through to the old way.
+  }
+
+  // iOS only copies from a focused, editable field with a real selection range.
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.className = "copy-buffer";
+  document.body.append(field);
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(0, text.length);
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+  }
 }
