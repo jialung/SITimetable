@@ -1,7 +1,8 @@
 /**
- * Local preview server. Serves the project folder on 127.0.0.1 only.
- * Usage: npm run serve            (port 8765)
+ * Local preview server. Serves the project folder on 127.0.0.1 by default.
+ * Usage: npm run serve               (port 8765)
  *        PORT=9000 npm run serve
+ *        HOST=0.0.0.0 npm run serve  (reachable from your Wi-Fi, e.g. a phone)
  */
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -10,7 +11,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PORT = Number(process.env.PORT) || 8765;
-const HOST = "127.0.0.1";
+/** 127.0.0.1 unless you ask for more, e.g. HOST=0.0.0.0 to test from a phone on your Wi-Fi. */
+const HOST = process.env.HOST || "127.0.0.1";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -41,4 +43,5 @@ createServer((request, response) => {
   createReadStream(file).pipe(response);
 }).listen(PORT, HOST, () => {
   console.log(`SITimetable on http://${HOST}:${PORT}/`);
+  if (HOST !== "127.0.0.1") console.log("Open to your network. Stop it with Ctrl+C when you are done.");
 });
